@@ -19,11 +19,21 @@
 //! Or fetch and scrape a URL directly (see [`scrape_url`]). For repeated
 //! requests, reuse a [`Scraper`] so the underlying HTTP client (and its
 //! connection pool) is built only once.
+//!
+//! With the optional `browser` feature, JavaScript-heavy (client-side
+//! rendered) pages can be scraped through a headless Chromium instead —
+//! see `BrowserScraper`, `scrape_url_rendered` and `scrape_url_auto`.
 
 use std::time::Duration;
 
 use scraper::{Html, Selector};
 use thiserror::Error;
+
+#[cfg(feature = "browser")]
+mod browser;
+
+#[cfg(feature = "browser")]
+pub use browser::{BrowserScraper, scrape_url_auto, scrape_url_rendered};
 
 /// Default `User-Agent` sent with requests, to avoid being blocked by
 /// sites that reject unknown clients.
@@ -48,6 +58,11 @@ pub enum ScrapError {
     /// code, invalid URL, body decoding, ...).
     #[error("HTTP request failed: {0}")]
     Http(#[from] reqwest::Error),
+    /// The headless-browser path failed (browser executable not found,
+    /// navigation or JavaScript-rendering error). Only produced when the
+    /// `browser` feature is enabled.
+    #[error("browser rendering failed: {0}")]
+    Browser(String),
 }
 
 /// Result type alias using [`ScrapError`].
