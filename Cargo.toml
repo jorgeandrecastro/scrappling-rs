@@ -1,0 +1,38 @@
+[package]
+name = "scrappling-rs"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "A lightweight web scraper with CSS selectors, plus an optional terminal UI"
+license = "MIT OR Apache-2.0"
+keywords = ["web-scraping", "html", "css-selector", "scraper", "tui"]
+categories = ["command-line-utilities", "web-programming::http-client"]
+
+[features]
+# The terminal UI (binary) is enabled by default so `cargo install
+# scrappling-rs` works out of the box. Library-only users can opt out with
+# `default-features = false` to avoid pulling in ratatui/crossterm.
+default = ["tui"]
+tui = ["dep:ratatui", "dep:crossterm"]
+
+[[bin]]
+name = "scrappling-rs"
+path = "src/main.rs"
+required-features = ["tui"]
+
+[dependencies]
+# Async runtime (used by the binary's #[tokio::main])
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+
+# HTTP client
+reqwest = "0.13"
+
+# HTML parsing & CSS selectors
+scraper = "0.27"
+
+# Typed errors
+thiserror = "2.0"
+
+# Optional TUI framework (feature "tui")
+ratatui = { version = "0.30", optional = true }
+crossterm = { version = "0.29", optional = true }
